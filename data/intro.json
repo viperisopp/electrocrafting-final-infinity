@@ -1,0 +1,91 @@
+{
+  "start": "open",
+  "nodes": {
+    "open": {
+      "audio": "voice/intro/01-open",
+      "line": "Ah. You're up. Good. No, don't get up. There's nowhere to get up to.",
+      "choices": [
+        { "text": "where am I?", "next": "open-where" },
+        { "text": "who are you?", "next": "open-who" },
+        { "text": "…", "next": "open-silent" }
+      ]
+    },
+    "open-where": {
+      "audio": "voice/intro/02a-where",
+      "line": "Somewhere in the universe. I could tell you where... but it wouldn't mean anything to you. It barely means anything to me.",
+      "next": "terms"
+    },
+    "open-who": {
+      "audio": "voice/intro/02b-who",
+      "line": "Nobody you need to worry about. I keep the records. I read out the terms. Today, the terms are yours.",
+      "next": "terms"
+    },
+    "open-silent": {
+      "audio": "voice/intro/02c-silent",
+      "line": "The quiet type. That's all right. Most of them start out quiet. ...Most of them end up quiet, too.",
+      "next": "terms"
+    },
+
+    "terms": {
+      "audio": "voice/intro/03-terms",
+      "line": "Here's the arrangement. You find your way back to Earth. That's all. One small planet, around one ordinary star, in one galaxy... out of two trillion. Find it, and you may go home.",
+      "choices": [
+        { "text": "how do I find it?", "next": "terms-how" },
+        { "text": "that's impossible.", "next": "terms-impossible" },
+        { "text": "and if I don't?", "next": "terms-dont" }
+      ]
+    },
+    "terms-how": {
+      "audio": "voice/intro/04a-how",
+      "line": "Good. Straight to business. I like that.",
+      "next": "memories"
+    },
+    "terms-impossible": {
+      "audio": "voice/intro/04b-impossible",
+      "line": "Not impossible. Unlikely. There's a difference. You'll come to love the difference.",
+      "next": "memories"
+    },
+    "terms-dont": {
+      "audio": "voice/intro/04c-dont",
+      "line": "Then you drift. Beautifully, for a while. It isn't the worst thing that can happen to a person. I've seen the worst thing.",
+      "next": "memories"
+    },
+
+    "memories": {
+      "audio": "voice/intro/05-memories",
+      "line": "You won't remember the way. You won't remember much of anything, to start with. But it's a generous place, out here. Things happen. Watch them closely, stay with them... and pieces of you will come back. Hold on to those. They know the way better than you do.",
+      "next": "life"
+    },
+
+    "life": {
+      "audio": "voice/intro/06-life",
+      "line": "You have one life to do it in. Eighty years. Ninety. A hundred, if you're lucky. The calendar keeps Earth's time, for the people you left there. The faster you go, the faster it runs. And when that life is spent... you start again. Somewhere new. Remembering nothing.",
+      "choices": [
+        { "text": "that's cruel.", "next": "life-cruel" },
+        { "text": "why are you doing this?", "next": "life-why" },
+        { "text": "I'm ready.", "next": "life-ready" }
+      ]
+    },
+    "life-cruel": {
+      "audio": "voice/intro/07a-cruel",
+      "line": "Cruel? No. I've seen cruel. Cruel doesn't end. This does. This is the kind version.",
+      "next": "close"
+    },
+    "life-why": {
+      "audio": "voice/intro/07b-why",
+      "line": "I'm not doing anything. I just read the terms. And if it helps... these are good terms. Generous, even. It all ends, eventually. You'd be amazed how rare that is.",
+      "next": "close"
+    },
+    "life-ready": {
+      "audio": "voice/intro/07c-ready",
+      "line": "No one is. But I do like the enthusiasm. Hold on to it. It wears thin around the third billion light years.",
+      "next": "close"
+    },
+
+    "close": {
+      "audio": "voice/intro/08-close",
+      "line": "Most never make it. I won't pretend otherwise. ...Go on. Have a look around. It really is very beautiful.",
+      "end": true
+    }
+  }
+}

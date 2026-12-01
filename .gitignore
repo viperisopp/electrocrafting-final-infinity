@@ -1,0 +1,13 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# design-tool context (impeccable)
+PRODUCT.md
+.impeccable/
+
+# OS / editor clutter
+.DS_Store
+*.log
+.vscode/
+.idea/

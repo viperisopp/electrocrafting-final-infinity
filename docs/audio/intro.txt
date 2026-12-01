@@ -1,0 +1,107 @@
+INTRO: THE ARRANGEMENT (a conversation)
+Record into: public/voice/intro/   (m4a or mp3; the names below, without the extension)
+Words and branches live in data/intro.json: edit a line there and here together.
+
+HOW IT PLAYS
+After the first press the static clears, and he starts talking. Three times he stops and the visitor
+picks what to say back: the choices come up low on the screen like the hints, a knob moves the
+diamond, a press says it. He answers that choice, and then carries on: every branch comes back to the
+same lines, so everyone hears the same terms. Nothing moves and no time passes until he's done; the
+life (and Earth's calendar) starts when he lets them go.
+
+Until a line is recorded, its words show on screen instead, so the whole thing can be tried now.
+
+WHAT IT MUST GET ACROSS (the shared lines carry all of it; the replies are flavour)
+  - you're lost somewhere in the universe; where wouldn't mean anything
+  - the task: find your way back to Earth, one planet out of unthinkably many
+  - you don't remember the way; watching what happens brings memories back, and they know the way
+  - one life, 80 to 100 years; Earth's calendar, faster the faster you go
+  - when it ends you start again, somewhere new, remembering nothing
+  - almost nobody makes it; but it ends, and that's a mercy
+  - and it's beautiful: look
+Never: how far it is, how the controls work, a villain voice.
+
+FILES (14 clips; shared lines in caps)
+
+  01-open          OPEN
+    Ah. You're up. Good.
+    No, don't get up. There's nowhere to get up to.
+
+      the visitor picks:   "where am I?"   /   "who are you?"   /   "…" (says nothing)
+
+  02a-where        (after "where am I?")
+    Somewhere in the universe. I could tell you where... but it wouldn't mean anything to you.
+    It barely means anything to me.
+
+  02b-who          (after "who are you?")
+    Nobody you need to worry about. I keep the records. I read out the terms.
+    Today, the terms are yours.
+
+  02c-silent       (after saying nothing)
+    The quiet type. That's all right. Most of them start out quiet.
+    ...Most of them end up quiet, too.
+
+  03-terms         THE TERMS
+    Here's the arrangement. You find your way back to Earth. That's all.
+    One small planet, around one ordinary star, in one galaxy... out of two trillion.
+    Find it, and you may go home.
+
+      the visitor picks:   "how do I find it?"   /   "that's impossible."   /   "and if I don't?"
+
+  04a-how          (after "how do I find it?")
+    Good. Straight to business. I like that.
+
+  04b-impossible   (after "that's impossible.")
+    Not impossible. Unlikely. There's a difference.
+    You'll come to love the difference.
+
+  04c-dont         (after "and if I don't?")
+    Then you drift. Beautifully, for a while.
+    It isn't the worst thing that can happen to a person. I've seen the worst thing.
+
+  05-memories      MEMORIES (straight on, no choice)
+    You won't remember the way. You won't remember much of anything, to start with.
+    But it's a generous place, out here. Things happen. Watch them closely, stay with them...
+    and pieces of you will come back. Hold on to those. They know the way better than you do.
+
+  06-life          ONE LIFE
+    You have one life to do it in. Eighty years. Ninety. A hundred, if you're lucky.
+    The calendar keeps Earth's time, for the people you left there. The faster you go, the faster
+    it runs.
+    And when that life is spent... you start again. Somewhere new. Remembering nothing.
+
+      the visitor picks:   "that's cruel."   /   "why are you doing this?"   /   "I'm ready."
+
+  07a-cruel        (after "that's cruel.")
+    Cruel? No. I've seen cruel. Cruel doesn't end.
+    This does. This is the kind version.
+
+  07b-why          (after "why are you doing this?")
+    I'm not doing anything. I just read the terms.
+    And if it helps... these are good terms. Generous, even. It all ends, eventually.
+    You'd be amazed how rare that is.
+
+  07c-ready        (after "I'm ready.")
+    No one is. But I do like the enthusiasm.
+    Hold on to it. It wears thin around the third billion light years.
+
+  08-close         CLOSE (then he lets them go)
+    Most never make it. I won't pretend otherwise.
+    ...Go on. Have a look around. It really is very beautiful.
+
+DELIVERY NOTES
+  - Every reply should sound like he heard them. A small reaction first ("Cruel?", "The quiet type."),
+    then the answer. He's never surprised; he's had this conversation before.
+  - The replies are short on purpose: the visitor chose something, so the answer should come quickly
+    and land. Save the slow, spacious delivery for the shared lines.
+  - 02c-silent: the second sentence after a real pause, lighter. It's a joke, and it isn't.
+  - 07a-cruel and 07b-why are the two places he lets slip what he knows. Quieter there.
+  - 08-close: the last line warm and genuine. He means it.
+  - Record each clip with half a second of silence at the start and end; the game adds the gaps.
+  - A clip can be any length; the choices wait until it's finished.
+
+FACTS (for you, not the script)
+About 2 trillion galaxies in the observable universe (the commonly quoted 2016 estimate; some later
+work suggests a few hundred billion). Each life in the game lasts 80 to 100 years of Earth's calendar;
+the calendar runs about one month every 3 s stopped and up to 6 a second flat out. Memories reset with
+each new life.

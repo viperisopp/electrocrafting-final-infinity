@@ -1,8 +1,409 @@
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+/* kiosk (text hidden with D or ?debug=0): no pointer over the crosshair; with the dev text on, the pointer stays for the buttons */
+body.no-text { cursor: none; }
+:root {
+  /* cream lettering, one warm accent for what's current or locked */
+  --paint: #ffffff;
+  --lamp: #f4cf80;
+  --lamp-ink: #2b1c08;
+  --face: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --u: calc(100vh / 1080); /* 1px at a 1080p projection: readout sizes scale with the screen */
+}
+::selection { background: var(--lamp); color: var(--lamp-ink); }
 #view { display: block; width: 100vw; height: 100vh; }
 #debug {
-  position: fixed; top: 12px; left: 12px; margin: 0;
+  position: fixed; z-index: 10; top: 12px; left: 12px; margin: 0;
   font: 12px/1.45 ui-monospace, Menlo, monospace; color: #9fb4c8;
   background: rgba(0, 0, 0, 0.45); padding: 8px 10px; border-radius: 4px;
   pointer-events: none; white-space: pre;
+}
+/* teleport buttons (debug.js), under the debug readout */
+#debug-bottom { position: fixed; z-index: 10; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#debug-events {
+  margin: 0; font: 12px/1.45 ui-monospace, Menlo, monospace; color: #9fb4c8; white-space: pre;
+  background: rgba(0, 0, 0, 0.45); padding: 6px 9px; border-radius: 4px; pointer-events: none;
+}
+#teleports, #event-buttons { display: flex; flex-wrap: wrap; gap: 4px; max-width: 520px; font: 12px/1 ui-monospace, Menlo, monospace; }
+#event-buttons { margin-top: 4px; }
+#teleports button, #event-buttons button {
+  font: inherit; color: #c8d6e3; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(159, 180, 200, 0.35);
+  border-radius: 4px; padding: 5px 8px; cursor: pointer;
+}
+#teleports button:hover, #event-buttons button:hover { background: rgba(40, 55, 70, 0.75); border-color: rgba(190, 210, 230, 0.6); }
+#teleports button:focus-visible, #event-buttons button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+/* the event buttons: warmer, so they read as a separate row from the teleports */
+#event-buttons button { color: #e8d2b8; border-color: rgba(220, 170, 120, 0.4); }
+#event-buttons button:hover { background: rgba(70, 50, 30, 0.75); border-color: rgba(240, 200, 150, 0.65); }
+#teleports kbd { font: inherit; color: #fff; padding: 0 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); margin-right: 2px; }
+
+/* D: hide every bit of text (the reticle ring stays) */
+body.no-text #debug, body.no-text #debug-bottom, body.no-text #lockdbg-canvas, body.no-text #lockdbg-panel,
+body.no-text .target-label, body.no-text .target-sub, body.no-text #arrived { display: none; }
+
+/* lock-on debug overlay and menu */
+#lockdbg-canvas { position: fixed; z-index: 9; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+#lockdbg-panel {
+  position: fixed; z-index: 10; top: 12px; right: 12px; width: 580px; max-height: calc(100vh - 24px); overflow: auto;
+  font: 11px/1.45 ui-monospace, Menlo, monospace; color: #9fb4c8;
+  background: rgba(0, 0, 0, 0.6); padding: 8px 10px; border-radius: 4px; box-sizing: border-box;
+}
+#lockdbg-panel .ld-head { color: #dfeeff; margin-bottom: 4px; }
+#lockdbg-panel .ld-hint { color: #6f8499; float: right; }
+#lockdbg-panel > label { margin-right: 12px; cursor: pointer; }
+#lockdbg-panel input[type=checkbox] { vertical-align: -2px; margin: 0 3px 0 0; }
+#lockdbg-panel .ld-sliders { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; margin-top: 6px; }
+#lockdbg-panel .ld-row { display: grid; grid-template-columns: 112px 1fr 58px; align-items: center; column-gap: 6px; }
+#lockdbg-panel .ld-row input { width: 100%; margin: 0; accent-color: #8fb8e0; }
+#lockdbg-panel .ld-row output { text-align: right; color: #dfeeff; }
+#lockdbg-panel .ld-reset { margin-top: 4px; }
+#lockdbg-panel button {
+  font: inherit; color: #9fb4c8; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(159, 180, 200, 0.35);
+  border-radius: 3px; padding: 1px 8px; cursor: pointer;
+}
+#lockdbg-panel .ld-table { margin: 6px 0 0; white-space: pre; color: #b8cadb; overflow-x: auto; }
+@media (max-width: 1100px) { #lockdbg-panel { width: 360px; } #lockdbg-panel .ld-sliders { grid-template-columns: 1fr; } }
+
+/* ---------- readouts (hud.js): text over the view ---------- */
+#hud {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none;
+  font-family: var(--face); font-weight: 500; color: var(--paint);
+  -webkit-font-smoothing: antialiased;
+  /* readable over a bright galaxy without a backing panel */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 calc(var(--u) * 10) rgba(0, 0, 0, 0.6);
+}
+
+/* top: where you are */
+#hud .annunciator {
+  position: absolute; top: calc(var(--u) * 26); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: calc(var(--u) * 12);
+}
+#hud .ann-tile {
+  font-size: calc(var(--u) * 20); letter-spacing: 0.04em; white-space: nowrap;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.45s ease-out;
+}
+#hud .ann-tile.dim { color: rgba(255, 255, 255, 0.72); }
+#hud .ann-tile.on { color: #fff; font-weight: 600; transition-duration: 0.15s; }
+#hud .ann-chevron { width: calc(var(--u) * 7); height: calc(var(--u) * 11); fill: none; stroke: var(--paint); stroke-width: 1.6; opacity: 0.4; }
+
+/* bottom: the month on Earth, rolling over each second */
+#hud .date { position: absolute; bottom: calc(var(--u) * 26); left: 50%; transform: translateX(-50%); }
+#hud .drum { position: relative; height: calc(var(--u) * 32); overflow: hidden; }
+#hud .drum-strip { display: flex; flex-direction: column; transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
+#hud .drum-cell {
+  height: calc(var(--u) * 32); display: grid; place-items: center;
+  font-size: calc(var(--u) * 24); font-weight: 600; letter-spacing: 0.04em; line-height: 1; color: var(--paint);
+}
+#hud .drum-month { width: calc(var(--u) * 160); }
+/* the month · health: the dot stays at the centre; the month runs left from it, the number right */
+#hud .date { display: grid; grid-template-columns: calc(var(--u) * 160) auto calc(var(--u) * 160); align-items: center; gap: calc(var(--u) * 10); }
+#hud .drum-month .drum-cell { place-items: center end; white-space: nowrap; }
+#hud .date-dot, #hud .life { font-size: calc(var(--u) * 24); font-weight: 600; line-height: 1; letter-spacing: 0.04em; }
+#hud .date-dot { opacity: 0.55; }
+#hud .life { justify-self: start; font-variant-numeric: tabular-nums; }
+
+/* the crosshair, centred on the view */
+#hud .crosshair {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 26); height: calc(var(--u) * 26);
+  transform: translate(-50%, -50%); overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.9));
+}
+#hud .crosshair path { fill: none; stroke-width: 1.4; stroke-linecap: round; opacity: 0.85; }
+#hud .crosshair circle { fill: rgba(255, 255, 255, 0.9); }
+
+
+/* ---------- the lock, on the glass: the crosshair's own dot is the mark (hud.js); this is only the dev text ---------- */
+#target { position: fixed; left: 0; top: 0; z-index: 1; width: 0; height: 0; pointer-events: none; font-family: var(--face); }
+#target .target-label, #target .target-sub {
+  position: absolute; left: 14px; white-space: nowrap; color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+#target .target-label { top: -10px; font-size: 15px; font-weight: 600; letter-spacing: 0.03em; }
+#target .target-sub { top: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.7); }
+#target.locked .target-label { color: #fff; }
+#arrived {
+  position: fixed; z-index: 1; left: 50%; bottom: 14vh; transform: translateX(-50%); opacity: 0; pointer-events: none;
+  font: 600 18px/1.2 var(--face); letter-spacing: 0.12em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); transition: opacity 0.3s;
+}
+
+/* ---------- events and memories (memoryOverlay.js) ---------- */
+#witness {
+  position: fixed; left: 0; top: 0; z-index: 2; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none;
+}
+#witness svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+#witness circle { fill: none; stroke-width: 1.6; }
+#witness .w-track { stroke: rgba(255, 255, 255, 0.28); stroke-dasharray: 2 4; }
+#witness .w-arc { stroke: #fff; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray 0.1s linear; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); }
+#swallow { position: fixed; inset: 0; z-index: 9; pointer-events: none; background: #000; opacity: 0; display: grid; place-items: center; }
+#swallow p { margin: 0; color: #fff; opacity: 0; font-family: var(--face); font-size: clamp(16px, 1.6vw, 26px); letter-spacing: 0.08em; }
+#flash { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: #fff; opacity: 0; }
+
+#memory {
+  position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; align-content: center; gap: 2.2vh;
+  background: #000; color: #fff; font-family: var(--face); text-align: center;
+  opacity: 0; visibility: hidden; transition: opacity 1.2s ease-out, visibility 0s linear 1.2s;
+}
+#memory.open { opacity: 1; visibility: visible; transition: opacity 1.2s ease-out, visibility 0s; }
+#memory .memory-media:empty { display: none; }
+#memory .memory-media img, #memory .memory-media video { max-width: 82vw; max-height: 74vh; display: block; }
+#memory .memory-title { margin: 0; font-weight: 500; font-size: calc(var(--u) * 44); letter-spacing: 0.02em; text-wrap: balance; }
+#memory .memory-note { margin: 0; font-size: calc(var(--u) * 17); color: rgba(255, 255, 255, 0.5); max-width: 60ch; }
+#memory.placeholder .memory-title { opacity: 0.85; }
+/* press to continue: the hints' diamond, bottom centre, once it can be closed */
+#memory .memory-next {
+  position: absolute; bottom: calc(var(--u) * 42); left: 50%; margin: 0 0 0 calc(var(--u) * -6);
+  width: calc(var(--u) * 11); height: calc(var(--u) * 11); box-sizing: border-box;
+  border: calc(var(--u) * 1.6) solid rgba(255, 255, 255, 0.8); transform: rotate(45deg);
+  opacity: 0; transition: opacity 0.8s ease-out;
+}
+#memory .memory-next::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 40%; height: 40%; background: rgba(255, 255, 255, 0.85);
+  animation: hint-breathe 2.4s ease-in-out infinite;
+}
+#memory.can-close .memory-next { opacity: 1; }
+
+/* A clue: a page of an old black-paper photo album (memoryOverlay.js). Charcoal paper with a faint fibre,
+   the landmarks' photos held by black corner mounts, and no words: the clue is spoken (its voice-over, shown
+   as a row of bars under the photos). Dark, so the room stays dark after space; the photos are the only
+   bright things on it. */
+:root {
+  --paper: #1c1a17;
+  --paper-edge: #12110f;
+  --pen: #f3ecdc; /* white gel pen, a little warm */
+  --pen-soft: #b9b2a2; /* the same pen, pressed lightly: 7:1 on the paper */
+  --mount: #0b0a09;
+}
+#memory.clue { background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0.72), #000 78%); gap: calc(var(--u) * 26); }
+#memory:not(.clue) .album-page, #memory:not(.clue) .album-strip { display: none; }
+#memory.clue .memory-media, #memory.clue .memory-title, #memory.clue .memory-note { display: none; }
+
+.album-page {
+  position: relative; box-sizing: border-box;
+  width: min(88vw, 160vh); height: min(76vh, 49.5vw);
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  padding: calc(var(--u) * 56) calc(var(--u) * 72) calc(var(--u) * 40);
+  text-align: left; color: var(--pen);
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.5  0 0 0 0 0.42  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    var(--paper);
+  border-radius: calc(var(--u) * 6);
+  box-shadow: 0 calc(var(--u) * 30) calc(var(--u) * 80) rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  transform: rotate(-0.4deg);
+}
+/* the binding: a shadowed fold down the left edge */
+.album-page::before {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--u) * 34); border-radius: inherit;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+
+.album-photos {
+  --h: calc(var(--u) * 232);
+  display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center;
+  gap: calc(var(--u) * 26) calc(var(--u) * 34); min-height: 0;
+}
+.album-photos[data-count='3'] { --h: calc(var(--u) * 330); } /* one row */
+.album-photos[data-count='4'] { --h: calc(var(--u) * 280); } /* one row */
+.album-photos[data-count='2'] { --h: calc(var(--u) * 440); } /* one row */
+.album-photos[data-count='1'] { --h: calc(var(--u) * 560); }
+.album-photo { margin: 0; transform: rotate(var(--tilt)); }
+.album-frame {
+  position: relative; background: #f4efe4; padding: calc(var(--u) * 12);
+  box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 22) rgba(0, 0, 0, 0.6), 0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(0, 0, 0, 0.5);
+}
+.album-frame img {
+  display: block; height: var(--h); width: auto; max-width: calc(var(--h) * 1.7); min-width: calc(var(--h) * 0.75); object-fit: cover;
+  background: #050505;
+}
+/* not downloaded yet: a dark empty print the size of a photo, so the page still holds its shape */
+.album-frame.missing img { width: calc(var(--h) * 1.3); visibility: hidden; }
+.album-frame.missing { background: #2a2722; }
+/* a pen circle round something on the photo, drawn on as the page settles */
+.album-mark { position: absolute; inset: calc(var(--u) * 12); width: calc(100% - var(--u) * 24); height: calc(100% - var(--u) * 24); overflow: visible; pointer-events: none; }
+.album-mark path { fill: none; stroke: var(--pen); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; }
+#memory.clue.open .album-mark path { animation: pen 1.2s ease-in-out both; animation-delay: calc(1.3s + var(--i) * 0.22s); }
+@keyframes pen { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+/* black paper photo corners, one on each corner */
+.album-corner { position: absolute; width: calc(var(--u) * 46); height: calc(var(--u) * 46); background: var(--mount); }
+.album-corner.tl { top: calc(var(--u) * -6); left: calc(var(--u) * -6); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.album-corner.tr { top: calc(var(--u) * -6); right: calc(var(--u) * -6); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.album-corner.bl { bottom: calc(var(--u) * -6); left: calc(var(--u) * -6); clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.album-corner.br { bottom: calc(var(--u) * -6); right: calc(var(--u) * -6); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+
+/* the voice-over: a row of bars under the photos. They move while it speaks; the ones it has passed are lit.
+   Flat and faint when there's no recording yet. */
+.album-voice {
+  justify-self: center; display: flex; align-items: center; gap: calc(var(--u) * 4); height: calc(var(--u) * 34);
+  margin-top: calc(var(--u) * 22);
+}
+.album-voice span {
+  width: calc(var(--u) * 3); height: calc(var(--u) * 34); border-radius: 2px; background: var(--pen-soft); opacity: 0.45;
+  transform: scaleY(calc(var(--h) * 0.35)); transition: background-color 0.3s, opacity 0.3s;
+}
+.album-voice span.lit { background: var(--pen); opacity: 1; }
+.album-voice.playing span { animation: voice-bar var(--d) ease-in-out infinite alternate; }
+.album-voice.silent span, .album-voice.done span { transform: scaleY(0.08); animation: none; }
+.album-voice.done span { opacity: 0.6; }
+@keyframes voice-bar { from { transform: scaleY(calc(var(--h) * 0.25)); } to { transform: scaleY(var(--h)); } }
+
+/* the album so far: one slot per clue, filled once found; the one just found glows a little */
+.album-strip { list-style: none; margin: 0; padding: 0; display: flex; gap: calc(var(--u) * 12); }
+.album-strip li {
+  width: calc(var(--u) * 46); height: calc(var(--u) * 34); display: grid; place-items: center;
+  font: 600 calc(var(--u) * 19) / 1 var(--face); color: var(--paper);
+  border-radius: calc(var(--u) * 3);
+}
+.album-strip li.empty { border: 1px dashed rgba(243, 236, 220, 0.35); }
+.album-strip li.have { background: var(--pen-soft); }
+.album-strip li.now { background: var(--pen); box-shadow: 0 0 calc(var(--u) * 18) rgba(243, 236, 220, 0.45); }
+
+/* The one moment: the page settles in, then its photos are laid down one by one. */
+#memory.clue.open .album-page { animation: album-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+#memory.clue.open .album-photo { animation: photo-down 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(0.5s + var(--i) * 0.22s); }
+@keyframes album-in { from { opacity: 0; transform: translateY(calc(var(--u) * 24)) rotate(-0.4deg); } }
+@keyframes photo-down {
+  from { opacity: 0; filter: blur(6px); transform: translateY(calc(var(--u) * -18)) scale(1.06) rotate(calc(var(--tilt) * 2)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #memory.clue.open .album-page, #memory.clue.open .album-photo, #memory.clue.open .album-mark path, .album-voice span, #memory .memory-next::after { animation: none; }
+}
+
+/* ---------- the first screen (intro.js) ---------- */
+#intro { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 50; pointer-events: none; }
+/* until the visitor first moves, the view has nothing on it; then the readouts fade in */
+#hud, #target, #witness { transition: opacity 1.6s ease; }
+body.ui-hidden #hud, body.ui-hidden #target, body.ui-hidden #witness, body.ui-hidden #arrived { opacity: 0 !important; }
+/* a memory's page has the screen to itself */
+body.memory-open #hud, body.memory-open #target { opacity: 0 !important; transition: opacity 0.4s ease; }
+
+/* ---------- tutorial hints (hints.js): small white text, a diamond for "press" ---------- */
+#hint {
+  position: fixed; left: 50%; bottom: calc(var(--u) * 92); transform: translate(-50%, calc(var(--u) * 6));
+  display: flex; align-items: center; gap: calc(var(--u) * 14); z-index: 6; pointer-events: none;
+  font-family: var(--face); font-weight: 500; font-size: calc(var(--u) * 19); letter-spacing: 0.06em;
+  color: var(--paint); white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 calc(var(--u) * 10) rgba(0, 0, 0, 0.6);
+  opacity: 0; transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#hint.open { opacity: 1; transform: translate(-50%, 0); }
+#hint .hint-press {
+  position: relative; flex: none; width: calc(var(--u) * 11); height: calc(var(--u) * 11);
+  border: calc(var(--u) * 1.6) solid var(--paint); transform: rotate(45deg);
+  box-shadow: 0 0 calc(var(--u) * 4) rgba(0, 0, 0, 0.8);
+}
+/* the smaller filled square in the middle: selected */
+#hint .hint-press::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 40%; height: 40%; background: var(--paint);
+  transition: width 0.15s ease, height 0.15s ease;
+  animation: hint-breathe 2.4s ease-in-out infinite;
+}
+#hint.pressed .hint-press::after { width: 100%; height: 100%; animation: none; }
+@keyframes hint-breathe { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) {
+  #hint { transition: opacity 0.4s ease; transform: translate(-50%, 0); }
+  #hint .hint-press::after { animation: none; }
+}
+
+/* ---------- photo credits (credits.js, P) ---------- */
+#credits {
+  position: fixed; inset: 0; z-index: 40; display: none; overflow: auto; box-sizing: border-box;
+  padding: calc(var(--u) * 72) calc(var(--u) * 96); background: #000;
+  font-family: var(--face); color: var(--paint);
+}
+#credits.open { display: block; }
+#credits .credits-title { margin: 0 0 calc(var(--u) * 40); font-weight: 600; font-size: calc(var(--u) * 40); letter-spacing: 0.02em; }
+#credits .credits-list { columns: 3 calc(var(--u) * 420); column-gap: calc(var(--u) * 64); }
+#credits .credits-group { break-inside: avoid; margin-bottom: calc(var(--u) * 34); }
+#credits h3 { margin: 0 0 calc(var(--u) * 12); font-weight: 600; font-size: calc(var(--u) * 22); letter-spacing: 0.04em; }
+#credits dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * 6) calc(var(--u) * 18); font-size: calc(var(--u) * 18); line-height: 1.3; }
+#credits dt { color: rgba(255, 255, 255, 0.6); }
+#credits dd { margin: 0; }
+
+/* ---------- the memories menu (memoryMenu.js): top left, a double tap opens it ---------- */
+#memmenu {
+  position: fixed; top: calc(var(--u) * 26); left: calc(var(--u) * 32); z-index: 7;
+  font-family: var(--face); font-weight: 500; color: var(--paint); pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 calc(var(--u) * 10) rgba(0, 0, 0, 0.6);
+  opacity: 0; transition: opacity 0.8s ease;
+}
+#memmenu.shown { opacity: 1; }
+#memmenu .mm-head { display: flex; align-items: center; gap: calc(var(--u) * 12); font-size: calc(var(--u) * 19); letter-spacing: 0.06em; opacity: 0.8; }
+#memmenu.open .mm-head { opacity: 1; }
+/* two small diamonds: two presses */
+#memmenu .mm-taps { display: flex; gap: calc(var(--u) * 5); }
+#memmenu .mm-tap { width: calc(var(--u) * 7); height: calc(var(--u) * 7); border: calc(var(--u) * 1.4) solid var(--paint); transform: rotate(45deg); }
+
+#memmenu .mm-list {
+  list-style: none; margin: calc(var(--u) * 12) 0 0; padding: calc(var(--u) * 10) 0; min-width: calc(var(--u) * 300);
+  background: rgba(0, 0, 0, 0.62); border-left: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  transform-origin: top; transform: scaleY(0.6); opacity: 0; visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, visibility 0s 0.35s;
+}
+#memmenu.open .mm-list { transform: none; opacity: 1; visibility: visible; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease; }
+#memmenu .mm-item {
+  display: flex; align-items: center; gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 6) calc(var(--u) * 20) calc(var(--u) * 6) calc(var(--u) * 16);
+  font-size: calc(var(--u) * 20); letter-spacing: 0.04em; white-space: nowrap;
+}
+#memmenu .mm-n { min-width: 1.2ch; opacity: 0.55; font-variant-numeric: tabular-nums; }
+#memmenu .mm-item.locked { color: rgba(255, 255, 255, 0.38); }
+#memmenu .mm-item.locked .mm-title { letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8em; }
+#memmenu .mm-item.exit { margin-top: calc(var(--u) * 8); padding-top: calc(var(--u) * 12); border-top: 1px solid rgba(255, 255, 255, 0.18); }
+/* the selected row: the hint's diamond, with its filled centre */
+#memmenu .mm-mark {
+  position: relative; flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9);
+  border: calc(var(--u) * 1.4) solid transparent; transform: rotate(45deg);
+}
+#memmenu .mm-item.selected .mm-mark { border-color: currentColor; }
+#memmenu .mm-item.selected .mm-mark::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 40%; height: 40%; background: currentColor;
+}
+#memmenu .mm-item.selected:not(.locked) { color: var(--paint); }
+#memmenu .mm-item.selected { background: rgba(255, 255, 255, 0.07); }
+#memmenu .mm-item.denied { animation: mm-shake 0.35s ease; }
+@keyframes mm-shake { 20%, 60% { transform: translateX(calc(var(--u) * -5)); } 40%, 80% { transform: translateX(calc(var(--u) * 5)); } }
+@media (prefers-reduced-motion: reduce) {
+  #memmenu .mm-list { transition: opacity 0.2s ease, visibility 0s 0.2s; transform: none; }
+  #memmenu .mm-item.denied { animation: none; }
+}
+
+/* ---------- the intro conversation (dialogue.js): his words only heard; the visitor's choices like the hints ---------- */
+#dialogue { position: fixed; inset: 0; z-index: 6; pointer-events: none; font-family: var(--face); font-weight: 500; color: var(--paint); }
+/* a line not recorded yet: its words, dim, while it "plays" */
+#dialogue .dl-caption {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, calc(-50% + var(--u) * 140));
+  width: min(80vw, calc(var(--u) * 900)); margin: 0; text-align: center;
+  font-size: calc(var(--u) * 22); line-height: 1.5; letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); opacity: 0; transition: opacity 0.6s ease;
+}
+#dialogue .dl-caption.shown { opacity: 1; }
+#dialogue .dl-choices {
+  position: absolute; left: 50%; bottom: calc(var(--u) * 92); transform: translate(-50%, calc(var(--u) * 6));
+  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 12);
+  font-size: calc(var(--u) * 19); letter-spacing: 0.06em; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 calc(var(--u) * 10) rgba(0, 0, 0, 0.6);
+  opacity: 0; transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#dialogue .dl-choices.shown { opacity: 1; transform: translate(-50%, 0); }
+#dialogue .dl-choice { display: flex; align-items: center; gap: calc(var(--u) * 14); color: rgba(255, 255, 255, 0.42); transition: color 0.2s ease, opacity 0.3s ease; }
+#dialogue .dl-choice.selected { color: var(--paint); }
+#dialogue .dl-mark {
+  position: relative; flex: none; width: calc(var(--u) * 11); height: calc(var(--u) * 11);
+  border: calc(var(--u) * 1.6) solid transparent; transform: rotate(45deg);
+}
+#dialogue .dl-choice.selected .dl-mark { border-color: currentColor; box-shadow: 0 0 calc(var(--u) * 4) rgba(0, 0, 0, 0.8); }
+#dialogue .dl-choice.selected .dl-mark::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 40%; height: 40%; background: currentColor;
+  transition: width 0.15s ease, height 0.15s ease; animation: hint-breathe 2.4s ease-in-out infinite;
+}
+#dialogue .dl-choices.picked .dl-choice.chosen .dl-mark::after { width: 100%; height: 100%; animation: none; }
+#dialogue .dl-choices.picked .dl-choice:not(.chosen) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  #dialogue .dl-choices { transition: opacity 0.4s ease; transform: translate(-50%, 0); }
+  #dialogue .dl-choice.selected .dl-mark::after { animation: none; }
 }

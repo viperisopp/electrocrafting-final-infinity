@@ -1,1 +1,93 @@
-[]
+[
+  {
+    "id": "clue-1",
+    "event": "collision",
+    "n": 1,
+    "title": "The giants nearby",
+    "notes": ["home is on the edge of Laniakea", "close to a giant: the Virgo Cluster", "far beyond it, the long Coma Cluster"],
+    "photos": [
+      { "src": "hints/laniakea.jpg", "label": "Laniakea", "credit": "UniViki, CC BY 4.0" },
+      { "src": "hints/virgo.jpg", "label": "the Virgo Cluster", "credit": "NOIRLab/NSF/AURA, CC BY 4.0" },
+      { "src": "hints/coma.jpg", "label": "the Coma Cluster", "credit": "ESA/Hubble & NASA, D. Carter (LJMU)" }
+    ],
+    "audio": "hints/audio/clue-1-giants.m4a"
+  },
+  {
+    "id": "clue-2",
+    "event": "blackhole",
+    "n": 2,
+    "title": "The quiet sheet",
+    "notes": ["home is in a thin, quiet sheet of galaxies", "right beside a vast emptiness: the Local Void"],
+    "photos": [
+      { "src": "hints/local-void.jpg", "label": "the Local Void", "credit": "Richard Powell (modified), CC BY-SA 2.5" },
+      { "src": "hints/local-supercluster.jpg", "label": "our corner of it", "credit": "NASA" }
+    ],
+    "audio": "hints/audio/clue-2-quiet-sheet.m4a"
+  },
+  {
+    "id": "clue-3",
+    "event": "quasar",
+    "n": 3,
+    "title": "Our neighbours",
+    "notes": ["home's black hole is asleep", "a small group: two giant spirals", "Andromeda, Triangulum, two little clouds"],
+    "photos": [
+      { "src": "hints/local-group.jpg", "label": "the Local Group", "credit": "Pablo Carlos Budassi, CC BY 4.0" },
+      { "src": "hints/andromeda.jpg", "label": "Andromeda", "credit": "Adam Evans, CC BY 2.0" },
+      { "src": "hints/triangulum.jpg", "label": "Triangulum", "credit": "ESO, CC BY 4.0" },
+      { "src": "hints/lmc.jpg", "label": "a Magellanic Cloud", "credit": "ESA/NASA/JPL-Caltech/STScI" }
+    ],
+    "audio": "hints/audio/clue-3-neighbours.m4a"
+  },
+  {
+    "id": "clue-4",
+    "event": "pulsar",
+    "n": 4,
+    "title": "A quiet arm",
+    "notes": ["a barred spiral", "not the bright centre: a minor arm, Orion", "one arm out from the Carina Nebula"],
+    "photos": [
+      { "src": "hints/milky-way.jpg", "label": "home's galaxy", "credit": "NASA/JPL-Caltech/ESO/R. Hurt" },
+      { "src": "hints/carina.jpg", "label": "the Carina Nebula", "credit": "NASA, ESA, N. Smith (UC Berkeley), Hubble Heritage Team" }
+    ],
+    "audio": "hints/audio/clue-4-quiet-arm.m4a"
+  },
+  {
+    "id": "clue-5",
+    "event": "supernova",
+    "n": 5,
+    "title": "The hunter",
+    "notes": ["three stars in a line: Orion's belt", "a red giant on his shoulder: Betelgeuse", "a nursery of stars at his belt"],
+    "photos": [
+      { "src": "hints/orion.jpg", "label": "Orion", "credit": "Rogelio Bernal Andreo, CC BY-SA 3.0" },
+      { "src": "hints/betelgeuse.jpg", "label": "Betelgeuse", "credit": "ALMA (ESO/NAOJ/NRAO)/E. O'Gorman/P. Kervella, CC BY 4.0" },
+      { "src": "hints/orion-nebula.jpg", "label": "the Orion Nebula", "credit": "NASA, ESA, M. Robberto (STScI/ESA)" }
+    ],
+    "audio": "hints/audio/clue-5-hunter.m4a"
+  },
+  {
+    "id": "clue-6",
+    "event": "rogue",
+    "n": 6,
+    "title": "The neighbourhood",
+    "notes": ["seven blue sisters: the Pleiades", "the brightest star in the sky: Sirius", "next door, two yellow suns"],
+    "photos": [
+      { "src": "hints/pleiades.jpg", "label": "the Pleiades", "credit": "NASA, ESA, AURA/Caltech, Palomar Observatory" },
+      { "src": "hints/sirius.jpg", "label": "Sirius", "credit": "NASA, ESA, H. Bond (STScI), M. Barstow (U. Leicester)" },
+      { "src": "hints/alpha-centauri.jpg", "label": "Alpha Centauri", "credit": "ESO/DSS 2, CC BY 4.0" }
+    ],
+    "audio": "hints/audio/clue-6-neighbourhood.m4a"
+  },
+  {
+    "id": "clue-7",
+    "event": "goldilocks",
+    "n": 7,
+    "title": "Not this one",
+    "notes": ["an ordinary yellow star", "rocky worlds in, giants out", "third out: blue, with one grey moon"],
+    "photos": [
+      { "src": "hints/sun.jpg", "label": "an ordinary star", "credit": "NASA/SDO (AIA)" },
+      { "src": "hints/solar-system.jpg", "label": "eight planets", "credit": "CactiStaccingCrane, CC BY-SA 4.0" },
+      { "src": "hints/earth-moon.jpg", "label": "home, and its moon", "credit": "NASA/DSCOVR EPIC" },
+      { "src": "hints/pale-blue-dot.jpg", "label": "the pale blue dot", "credit": "NASA/JPL-Caltech (Voyager 1)", "mark": { "x": 0.5, "y": 0.5, "r": 0.13 } }
+    ],
+    "audio": "hints/audio/clue-7-not-this-one.m4a"
+  }
+]
