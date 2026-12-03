@@ -411,6 +411,7 @@ export function createSim({ worldSeed, startSeed, memories = [], intro = false, 
           if (dialogue) {
             state.intro = 'talking';
             state.dialogue = startDialogue(dialogue);
+            state.dialogue.startedAt = state.clock;
             return;
           }
           state.intro = null;
@@ -420,8 +421,14 @@ export function createSim({ worldSeed, startSeed, memories = [], intro = false, 
         }
       }
       // The intro conversation (sim/dialogue.js): the knobs pick what to say back, a press says it.
-      // Nothing moves and no time passes until he's done; then the life begins.
+      // Nothing moves and no time passes until he's done; then the life begins. A double tap skips the
+      // rest of it (not counting the press that woke the screen, and a quick tap after it).
       if (state.intro === 'talking') {
+        if (dbl && state.clock - state.dialogue.startedAt > MENU.tap + MENU.gap) {
+          state.intro = null;
+          state.dialogue = null;
+          return;
+        }
         if (updateDialogue(state.dialogue, controls, pressed, state.clock)) {
           state.intro = null;
           state.dialogue = null;

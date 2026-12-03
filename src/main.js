@@ -13,6 +13,7 @@ import '@fontsource/barlow-condensed/600.css';
 import './style.css';
 import { createSim, distanceFromEarthLy } from './sim/sim.js';
 import { createKeyboard } from './input/keyboard.js';
+import { createSerialInput } from './input/serial.js';
 import { createRenderer } from './render/scene.js';
 import { createDebug } from './ui/debug.js';
 import { createTargetHud } from './ui/target.js';
@@ -35,6 +36,21 @@ const startSeed = Number(params.get('start')) || (crypto.getRandomValues(new Uin
 
 const sim = createSim({ worldSeed, startSeed, memories, intro: params.get('intro') === '1' || (params.get('intro') !== '0' && !params.get('jump')), hints: params.get('hints') !== '0', dialogue: params.get('talk') === '0' ? null : introScript });
 const keyboard = createKeyboard(window);
+// The joystick on the Pico (firmware/code.py), over Web Serial. Its turns add to the keyboard's,
+// so the dev keys keep working while it's plugged in. K (or the button) connects it the first time;
+// after that the browser reconnects to the approved Pico on every reload.
+const pad = createSerialInput();
+const connectPad = () => {
+  if (!navigator.serial) return console.warn('[serial] Web Serial needs Chrome or Edge');
+  pad.connect().then(() => padButton.remove()).catch((err) => console.warn('[serial]', err.message));
+};
+const padButton = document.createElement('button');
+padButton.textContent = 'Connect controller';
+padButton.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:1000;padding:6px 10px;font:inherit;opacity:0.6;';
+padButton.onclick = () => { padButton.blur(); connectPad(); }; // blur so Space (thrust) never re-clicks it
+if (navigator.serial) document.body.append(padButton);
+pad.autoConnect().then(() => { if (pad.connected) padButton.remove(); }).catch(() => {});
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat && !pad.connected) connectPad(); });
 const view = createRenderer(document.getElementById('view'), sim.universe);
 // Lock-on only offers what's visibly drawn: ask the renderer how bright each candidate looks.
 setVisibilityProbe(view.starfield.apparent);
@@ -138,7 +154,9 @@ let lastRun = sim.state.run;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
-  const controls = keyboard.read(dt);
+  const kb = keyboard.read(dt);
+  const joy = pad.read(dt);
+  const controls = { pitch: kb.pitch + joy.pitch, yaw: kb.yaw + joy.yaw, button: kb.button || joy.button, dev: kb.dev };
   for (const a of controls.dev) handleDev(a);
   sim.state.lockDebug = lockDebug.wantsReport;
   sim.update(dt, controls);

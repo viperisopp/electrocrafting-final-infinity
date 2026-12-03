@@ -45,7 +45,13 @@ export function createDialogue(parent = document.body) {
       }
       audio.src = name + ext;
       audio.currentTime = 0;
-      audio.play().catch(() => {}); // (autoplay blocked: the error/ended events still move it on)
+      // Sound not allowed yet (Chrome blocks it until a click or key on the page, and the Pico's button
+      // doesn't count): show the words instead, so it never waits forever for a line that can't play.
+      audio.play().catch((err) => {
+        if (err.name !== 'NotAllowedError') return; // (AbortError: just the switch to the next format)
+        audio.onerror = null;
+        onMissing();
+      });
     };
     audio.onerror = next;
     next();
